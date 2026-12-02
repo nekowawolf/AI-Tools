@@ -6,7 +6,10 @@ import { FaArrowUp } from 'react-icons/fa';
 import { HiOutlineUserCircle } from 'react-icons/hi2';
 import { MdHistory } from 'react-icons/md';
 import { FcGoogle } from 'react-icons/fc';
-import { FaArrowLeft } from 'react-icons/fa6';
+import { FiArrowLeft } from 'react-icons/fi';
+import { usePathname } from 'next/navigation';
+import { FallbackImage } from '@/components/FallbackImage';
+import { getChatStarters } from '@/lib/chatStarters';
 import { motion, AnimatePresence } from 'framer-motion';
 
 export const chatStore = {
@@ -84,8 +87,8 @@ const chatPanelTransition = {
   mass: 0.8,
 };
 
-const AVATAR_URL = 'https://cdn.nekowawolf.xyz/image/2026/1787422276_nwwonee_ai.webp';
-const HI_IMAGE_URL = 'https://cdn.nekowawolf.xyz/image/2026/1787422399_nwwonee_hi.webp';
+const AVATAR_URL = 'https://cdn.nekowawolf.xyz/image/2026/1792948609_nwwonee%20ai.webp';
+const HI_IMAGE_URL = 'https://cdn.nekowawolf.xyz/image/2026/1792948664_nwwonee_hi.webp';
 
 const ChatHeader = memo(function ChatHeader({
   activeView,
@@ -96,20 +99,26 @@ const ChatHeader = memo(function ChatHeader({
 }) {
   return (
     <div className="bg-blue-600/20 border-divider-b relative flex rounded-t-2xl rounded-b-3xl min-h-[140px] overflow-hidden">
-      <div className="absolute top-3 right-3 flex items-center gap-1 z-20">
-        <button 
+      <div className="absolute top-3 right-3 flex items-center gap-1 z-30">
+        <button
+          type="button"
+          aria-label="Toggle user view"
           onClick={() => setActiveView(activeView === 'user' ? 'chat' : 'user')}
           className={`cursor-pointer transition-all text-fill-color p-1 rounded-md ${activeView === 'user' ? 'bg-blue-600/30 opacity-100' : 'opacity-70 hover:opacity-100 hover:bg-blue-600/10'}`}
         >
           <HiOutlineUserCircle className="w-5 h-5" />
         </button>
-        <button 
+        <button
+          type="button"
+          aria-label="Toggle chat history"
           onClick={() => setActiveView(activeView === 'history' ? 'chat' : 'history')}
           className={`cursor-pointer transition-all text-fill-color p-1 rounded-md ${activeView === 'history' ? 'bg-blue-600/30 opacity-100' : 'opacity-70 hover:opacity-100 hover:bg-blue-600/10'}`}
         >
           <MdHistory className="w-5 h-5" />
         </button>
         <button
+          type="button"
+          aria-label="Close chat"
           onClick={() => chatStore.setIsOpen(false)}
           className="cursor-pointer opacity-70 hover:opacity-100 hover:bg-red-500/20 transition-all text-fill-color p-1 rounded-md"
         >
@@ -117,7 +126,7 @@ const ChatHeader = memo(function ChatHeader({
         </button>
       </div>
       
-      <img
+      <FallbackImage
         src={HI_IMAGE_URL}
         alt="NwwOnee AI Hi"
         className="absolute -bottom-16 -left-1 w-[160px] h-auto z-10 pointer-events-none drop-shadow-md"
@@ -143,7 +152,7 @@ const MessageBubble = memo(function MessageBubble({ msg }: { msg: {role:'user'|'
       {msg.role === 'ai' && (
         <div className="relative w-9 h-9 flex items-center justify-center rounded-full bg-blue-600/20 shrink-0">
           <div className="absolute -inset-[1px] rounded-full border border-blue-600/30 z-10 pointer-events-none"></div>
-          <img src={AVATAR_URL} alt="NwwOnee AI" className="w-full h-full rounded-full object-cover relative z-20" loading="eager" />
+          <FallbackImage src={AVATAR_URL} alt="NwwOnee AI" className="w-full h-full rounded-full object-cover relative z-20" loading="eager" />
         </div>
       )}
       <div className={`${msg.role === 'user' ? 'p-3 bg-blue-600 text-white rounded-2xl rounded-br-sm' : 'py-1.5 text-fill-color/90'} max-w-[85%] text-sm leading-relaxed`}>
@@ -158,28 +167,27 @@ const TypingIndicator = memo(function TypingIndicator() {
     <div className="flex gap-3 justify-start items-center">
       <div className="relative w-9 h-9 flex items-center justify-center rounded-full bg-blue-600/20 shrink-0">
         <div className="absolute -inset-[2px] rounded-full border-2 border-transparent border-t-blue-600 animate-[spin_0.8s_linear_infinite] z-10 pointer-events-none"></div>
-        <img src={AVATAR_URL} alt="NwwOnee AI" className="w-full h-full rounded-full object-cover relative z-20" loading="eager" />
+        <FallbackImage src={AVATAR_URL} alt="NwwOnee AI" className="w-full h-full rounded-full object-cover relative z-20" loading="eager" />
       </div>
     </div>
   );
 });
 
 const StarterButtons = memo(function StarterButtons({ onSend }: { onSend: (t:string) => void }) {
+  const pathname = usePathname();
+  const { title, description, options } = getChatStarters(pathname);
+
   return (
     <div className="p-5">
-      <p className="text-[15px] font-semibold text-fill-color mb-1">Want help getting started?</p>
-      <p className="text-xs text-fill-color/70 mb-4">Select an option below based on how NwwOnee AI can help you.</p>
+      <p className="text-[15px] font-semibold text-fill-color mb-1">{title}</p>
+      <p className="text-xs text-fill-color/70 mb-4">{description}</p>
       
       <div className="flex flex-col gap-2.5">
-        <button onClick={() => onSend("Find suitable AI tools")} className="relative text-left px-4 py-3 rounded-xl border border-blue-600 bg-gradient-to-r from-blue-600/10 to-blue-500/10 hover:from-blue-600/20 hover:to-blue-500/20 transition-all text-sm text-fill-color/90 hover:text-fill-color shadow-sm cursor-pointer group">
-            <span className="relative z-10">Find suitable AI tools</span>
+        {options.map((option) => (
+          <button key={option} type="button" onClick={() => onSend(option)} className="relative text-left px-4 py-3 rounded-xl border border-blue-600 bg-gradient-to-r from-blue-600/10 to-blue-500/10 hover:from-blue-600/20 hover:to-blue-500/20 transition-all text-sm text-fill-color/90 hover:text-fill-color shadow-sm cursor-pointer group">
+            <span className="relative z-10">{option}</span>
           </button>
-          <button onClick={() => onSend("Explain AI in Detail")} className="relative text-left px-4 py-3 rounded-xl border border-blue-600 bg-gradient-to-r from-blue-600/10 to-blue-500/10 hover:from-blue-600/20 hover:to-blue-500/20 transition-all text-sm text-fill-color/90 hover:text-fill-color shadow-sm cursor-pointer group">
-            <span className="relative z-10">Explain AI in Detail</span>
-          </button>
-          <button onClick={() => onSend("Help me summarize data")} className="relative text-left px-4 py-3 rounded-xl border border-blue-600 bg-gradient-to-r from-blue-600/10 to-blue-500/10 hover:from-blue-600/20 hover:to-blue-500/20 transition-all text-sm text-fill-color/90 hover:text-fill-color shadow-sm cursor-pointer group">
-            <span className="relative z-10">Help me summarize data</span>
-          </button>
+        ))}
       </div>
     </div>
   );
@@ -264,11 +272,12 @@ export default function NwwOneeAIChat() {
               <div className="w-full h-[349px] flex flex-col">
                 <div className="w-full h-[48px] p-4 pb-0">
                   <button
+                    type="button"
                     onClick={() => chatStore.setActiveView('chat')}
-                    className="flex items-center gap-2 text-fill-color/70 hover:text-fill-color transition-colors cursor-pointer w-fit"
+                    className="back-control w-fit"
                   >
-                    <FaArrowLeft className="w-4 h-4" />
-                    <span className="text-sm font-medium">Back to chat</span>
+                    <FiArrowLeft aria-hidden="true" />
+                    <span>Back to chat</span>
                   </button>
                 </div>
                 <div className="w-full flex-1 flex flex-col items-center justify-center px-5 pb-12 text-center">
@@ -305,11 +314,12 @@ export default function NwwOneeAIChat() {
               <div className="w-full h-[349px] flex flex-col">
                 <div className="w-full h-[48px] p-4 pb-0">
                   <button
+                    type="button"
                     onClick={() => chatStore.setActiveView('chat')}
-                    className="flex items-center gap-2 text-fill-color/70 hover:text-fill-color transition-colors cursor-pointer w-fit"
+                    className="back-control w-fit"
                   >
-                    <FaArrowLeft className="w-4 h-4" />
-                    <span className="text-sm font-medium">Back to chat</span>
+                    <FiArrowLeft aria-hidden="true" />
+                    <span>Back to chat</span>
                   </button>
                 </div>
                 <div className="w-full flex-1 flex flex-col items-center justify-center px-5 pb-12 text-center">
@@ -348,15 +358,17 @@ export default function NwwOneeAIChat() {
       </AnimatePresence>
 
       <div style={{ display: 'none' }} aria-hidden="true">
-        <img src={HI_IMAGE_URL} alt="preload" />
+        <FallbackImage src={HI_IMAGE_URL} alt="preload" />
       </div>
 
       {/* Chat Button */}
       <button
+        type="button"
+        aria-label="Toggle NwwOnee AI chat"
         onClick={() => chatStore.setIsOpen(!chatStore._state.isOpen)}
         className="w-14 h-14 rounded-full overflow-hidden bg-blue-600/20 hover:bg-blue-600/30 transition-all flex items-center justify-center border border-blue-600/30 shadow-lg shadow-blue-600/20 cursor-pointer hover:scale-105 active:scale-95"
       >
-        <img
+        <FallbackImage
           src={AVATAR_URL}
           alt="NwwOnee AI"
           className="w-full h-full object-cover"

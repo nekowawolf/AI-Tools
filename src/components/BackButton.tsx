@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { FaArrowLeft } from 'react-icons/fa';
+import { FiArrowLeft } from 'react-icons/fi';
 
 interface BackButtonProps {
     fallbackUrl: string;
@@ -10,7 +11,7 @@ interface BackButtonProps {
     forceFallback?: boolean;
 }
 
-export default function BackButton({ fallbackUrl, label = "Back to List", forceFallback = false }: BackButtonProps) {
+export default function BackButton({ fallbackUrl, label, forceFallback = false }: BackButtonProps) {
     const router = useRouter();
 
     if (forceFallback) {
@@ -20,24 +21,27 @@ export default function BackButton({ fallbackUrl, label = "Back to List", forceF
                 className="inline-flex items-center gap-2 text-fill-color/70 hover:text-fill-color mb-8 transition-colors cursor-pointer"
             >
                 <FaArrowLeft className="w-4 h-4" />
-                {label}
+                {label ?? 'Back to List'}
             </Link>
         );
     }
 
-    const handleBack = (e: React.MouseEvent<HTMLAnchorElement>) => {
-        e.preventDefault();
-        router.back();
+    const handleBack = () => {
+        if (window.history.length > 2) {
+            router.back();
+        } else {
+            router.push(fallbackUrl);
+        }
     };
 
     return (
-        <a
-            href={fallbackUrl}
+        <button
+            type="button"
             onClick={handleBack}
-            className="inline-flex items-center gap-2 text-fill-color/70 hover:text-fill-color mb-8 transition-colors cursor-pointer"
+            className="back-control mb-6 w-fit"
         >
-            <FaArrowLeft className="w-4 h-4" />
-            {label}
-        </a>
+            <FiArrowLeft aria-hidden="true" />
+            <span>{label ?? 'Back'}</span>
+        </button>
     );
 }
